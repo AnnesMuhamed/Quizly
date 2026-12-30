@@ -32,13 +32,6 @@ class RegistrationView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-class HelloWorldView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def get(self, request):
-        return Response({'message': 'Hello World'})
-
-
 class CookieTokenObtainPairView(TokenObtainPairView):
     """Logs in a user and stores the tokens in cookies."""
 
