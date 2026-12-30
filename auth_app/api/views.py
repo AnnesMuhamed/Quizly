@@ -3,9 +3,12 @@ from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework.exceptions import ValidationError
+from rest_framework_simplejwt.exceptions import TokenError
 
 from .serializers import RegistrationSerializer
 from .utils import get_user_data, set_auth_cookie
+
 
 class RegistrationView(APIView):
     """Registers a new user."""
@@ -23,8 +26,6 @@ class RegistrationView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
-from rest_framework.permissions import IsAuthenticated
-
 class HelloWorldView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -33,7 +34,7 @@ class HelloWorldView(APIView):
 
 
 class CookieTokenObtainPairView(TokenObtainPairView):
-    """Logs in a user an stores the tokens in cookies."""
+    """Logs in a user and stores the tokens in cookies."""
 
     def post(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
@@ -47,54 +48,20 @@ class CookieTokenObtainPairView(TokenObtainPairView):
         set_auth_cookie(response, 'refresh_token', tokens['refresh'])
         return response
 
-        response.set_cookie(
-            key="access_token",
-            value=str(access),
-            httponly=True,
-            secure=True,
-            samesite="Lax"
-        )
-
-        response.set_cookie(
-            key="refresh_token",
-            value=str(refresh),
-            httponly=True,
-            secure=True,
-            samesite="Lax"
-        )
-
-        return response
-
 
 class CookieTokenRefreshView(TokenRefreshView):
+    """Create a new access token from the refresh token cookie."""
+
     def post(self, request, *args, **kwargs):
-        refresh_token = request.COOKIES.get(refresh_token)
-
-        if refresh_token is None:
-            return Response(
-                {"detail": "Refresh token not found"},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
+        refresh_token = request.COOKIES.get('refresh_token')
         serializer = self.get_serializer(data={"refresh":refresh_token})
-
         try:
-            serializer.is_valid(raise_uncaught_exception=True)
-        except:
+            serializer.is_valid(raise_exception=True)
+        except (TokenError, ValidationError):
             return Response(
-                {"detail": "Refresh token invalid"},
+                {"detail": "Refresh token invalid or missing"},
                 status=status.HTTP_401_UNAUTHORIZED,
             )
-
-        access_token = serializer.validated_data.get("access")
-
-        response = Response({"message": "access Token refreshed"})
-        response.set_cookie(
-            key="access_token",
-            value=access_token,
-            httponly=True,
-            secure=True,
-            samesite="Lax",
-        )
-
+        response = Response({"detail": "Token refreshed"})
+        set_auth_cookie(response, 'access_token', serializer.validated_data['access'])
         return response
