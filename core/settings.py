@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'auth_app',
     'rest_framework_simplejwt',
+    'quiz_app',
 ]
 
 MIDDLEWARE = [
