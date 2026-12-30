@@ -8,7 +8,7 @@ from . import views
 
 
 urlpatterns = [
-    path('registration/', RegistrationView.as_view(), name='registration'),
+    path('register/', RegistrationView.as_view(), name='registration'),
     path('token/', CookieTokenObtainPairVIew.as_view(), name='token_obtain_pair'),
     path('token/refresh/', CookieTokenRefreshView.as_view(), name='token_refresh'),
 
