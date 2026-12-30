@@ -5,9 +5,14 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from rest_framework.exceptions import ValidationError
 from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import RegistrationSerializer
-from .utils import get_user_data, set_auth_cookie
+from .utils import (
+    get_user_data,
+    set_auth_cookie,
+    blacklist_refresh_token,
+)
 
 
 class RegistrationView(APIView):
@@ -65,4 +70,20 @@ class CookieTokenRefreshView(TokenRefreshView):
             )
         response = Response({"detail": "Token refreshed"})
         set_auth_cookie(response, 'access_token', serializer.validated_data['access'])
+        return response
+
+
+class LogoutView(APIView):
+    """Logs out a user and removes the auth cookies."""
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        blacklist_refresh_token(request.COOKIES.get('refresh_token'))
+        response = Response({
+            'detail': 'Log-Out successfully! All Tokens will be deleted. '
+                      'Refresh token is now invalid.'
+        })
+        response.delete_cookie('refresh_token')
+        response.delete_cookie('access_token')
         return response
