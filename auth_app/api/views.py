@@ -14,6 +14,7 @@ class RegistrationView(APIView):
     """Registers a new user."""
 
     permission_classes = [AllowAny]
+    authentication_classes = []
 
     def post(self, request):
         serializer = RegistrationSerializer(data=request.data)
@@ -54,7 +55,7 @@ class CookieTokenRefreshView(TokenRefreshView):
 
     def post(self, request, *args, **kwargs):
         refresh_token = request.COOKIES.get('refresh_token')
-        serializer = self.get_serializer(data={"refresh":refresh_token})
+        serializer = self.get_serializer(data={"refresh": refresh_token})
         try:
             serializer.is_valid(raise_exception=True)
         except (TokenError, ValidationError):
