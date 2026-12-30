@@ -1,15 +1,16 @@
 from django.urls import path
-from .views import RegistrationView, CookieTokenObtainPairVIew, CookieTokenRefreshView
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
+
 from . import views
+from .views import (
+    CookieTokenObtainPairView,
+    CookieTokenRefreshView,
+    RegistrationView,
+)
 
 
 urlpatterns = [
     path('register/', RegistrationView.as_view(), name='registration'),
-    path('token/', CookieTokenObtainPairVIew.as_view(), name='token_obtain_pair'),
+    path('login/', CookieTokenObtainPairView.as_view(), name='login'),
     path('token/refresh/', CookieTokenRefreshView.as_view(), name='token_refresh'),
 
     path('hello/', views.HelloWorldView.as_view(), name='hello')
