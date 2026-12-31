@@ -1,3 +1,5 @@
+from django.contrib.auth.models import User
+
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
@@ -58,7 +60,7 @@ class CookieTokenRefreshView(TokenRefreshView):
         serializer = self.get_serializer(data={"refresh": refresh_token})
         try:
             serializer.is_valid(raise_exception=True)
-        except (TokenError, ValidationError):
+        except (TokenError, ValidationError, User.DoesNotExist):
             return Response(
                 {"detail": "Refresh token invalid or missing"},
                 status=status.HTTP_401_UNAUTHORIZED,
