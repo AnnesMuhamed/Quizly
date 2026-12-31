@@ -9,6 +9,7 @@ cryptography==51.0.1
 cuda-bindings==13.5.1
 cuda-pathfinder==1.10.2
 cuda-toolkit==13.2.2
+deno==2.9.10
 distro==1.9.0
 Django==6.1.4
 djangorestframework==3.18.3
