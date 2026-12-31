@@ -12,6 +12,7 @@ cuda-toolkit==13.2.2
 deno==2.9.10
 distro==1.9.0
 Django==6.1.4
+django-cors-headers==4.9.0
 djangorestframework==3.18.3
 djangorestframework_simplejwt==5.5.1
 filelock==4.7.0
