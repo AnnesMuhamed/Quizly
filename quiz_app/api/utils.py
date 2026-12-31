@@ -4,6 +4,8 @@ from google import genai
 import yt_dlp
 import whisper
 
+from ..models import Question, Quiz
+
 QUIZ_PROMPT = """
 Based on the following transcript, generate a quiz in valid JSON format.
 The quiz must follow this exact structure:
@@ -80,3 +82,31 @@ def parse_quiz(answer):
     cleaned = answer.replace('```json', '').replace('```JSON', '')
     cleaned = cleaned.replace('```', '').strip()
     return json.loads(cleaned)
+
+
+def is_valid_quiz(quiz_data):
+    """Checks for 10 questions with 4 options each."""
+    questions = quiz_data['questions']
+    if len(questions) != 10:
+        return False
+    for question in questions:
+        options = question['question_options']
+        if len(options) != 4 or question['answer'] not in options:
+            return False
+    return True
+
+
+def save_quiz(owner, video_url, quiz_data):
+    """Saves a quiz with all its questions."""
+    quiz = Quiz.objects.create(
+        owner=owner, video_url=video_url,
+        title=quiz_data['title'],
+        description=quiz_data['description']
+    )
+    for question in quiz_data['questions']:
+        Question.objects.create(
+            quiz=quiz, answer=question['answer'],
+            question_title=question['question_title'],
+            question_options=question['question_options']
+        )
+    return quiz
