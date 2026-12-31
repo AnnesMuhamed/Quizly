@@ -1,4 +1,6 @@
 import json
+import os
+import uuid
 from google import genai
 
 import yt_dlp
@@ -110,3 +112,23 @@ def save_quiz(owner, video_url, quiz_data):
             question_options=question['question_options']
         )
     return quiz
+
+
+def create_transcript(video_url):
+    """Downloads the audio, converts it to text and deletes the file."""
+    tmp_filename = f'{uuid.uuid4()}.m4a'
+    try:
+        download_audio(video_url, tmp_filename)
+        return transcribe_audio(tmp_filename)
+    finally:
+        if os.path.exists(tmp_filename):
+            os.remove(tmp_filename)
+
+
+def generate_quiz(owner, video_url):
+    """Runs all steps from the video to the saved quiz."""
+    transcript = create_transcript(video_url)
+    quiz_data = parse_quiz(ask_gemini(transcript))
+    if not is_valid_quiz(quiz_data):
+        raise ValueError('Gemini returned an invalid quiz.')
+    return save_quiz(owner, video_url, quiz_data)
