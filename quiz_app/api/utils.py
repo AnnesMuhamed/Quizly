@@ -26,6 +26,6 @@ def download_audio(video_url, tmp_filename):
 
 def transcribe_audio(tmp_filename):
     """Converts an audio file to text."""
-    model = whisper.load_model('base')
+    model = whisper.load_model('turbo')
     result = model.transcribe(tmp_filename)
     return result['text']
