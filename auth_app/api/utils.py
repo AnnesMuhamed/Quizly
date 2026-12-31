@@ -12,13 +12,15 @@ def set_auth_cookie(response, key, value):
         samesite='Lax'
     )
 
+
 def get_user_data(user):
-    """Returns the public data of a user"""
+    """Returns the public data of a user."""
     return {
         'id': user.id,
         'username': user.username,
-        'email': user.email,
+        'email': user.email
     }
+
 
 def blacklist_refresh_token(refresh_token):
     """Blocks a refresh token so it cannot be used again."""
