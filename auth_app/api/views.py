@@ -2,10 +2,12 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
 from rest_framework.exceptions import ValidationError
 from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import RegistrationSerializer
 from .utils import (
@@ -62,7 +64,8 @@ class CookieTokenRefreshView(TokenRefreshView):
                 status=status.HTTP_401_UNAUTHORIZED,
             )
         response = Response({"detail": "Token refreshed"})
-        set_auth_cookie(response, 'access_token', serializer.validated_data['access'])
+        access_token = serializer.validated_data['access']
+        set_auth_cookie(response, 'access_token', access_token)
         return response
 
 
